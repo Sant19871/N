@@ -36,10 +36,10 @@
   .esfera {
     position:relative; width:34px; height:34px; border-radius:50%;
     background:
-      radial-gradient(circle at 32% 28%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 28%),
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,.9) 0, rgba(255,255,255,0) 30%),
+      radial-gradient(circle at 70% 80%, rgba(0,0,0,.3) 0, rgba(0,0,0,0) 60%),
       var(--color);
-    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset -4px -5px 8px rgba(0,0,0,.25);
-    animation: brillo 2.4s ease-in-out infinite;
+    box-shadow: 0 0 10px var(--color), inset -4px -5px 8px rgba(0,0,0,.3);
   }
   .esfera::before {
     content:""; position:absolute; top:-5px; left:50%; transform:translateX(-50%);
@@ -223,8 +223,8 @@
 <div class="bolas">
   <div class="bola" style="--color:#c0392b; animation-delay:0s"><div class="hilo"></div><div class="esfera"></div></div>
   <div class="bola" style="--color:#f1c40f; animation-delay:-0.5s"><div class="hilo"></div><div class="esfera"></div></div>
-  <div class="bola" style="--color:#2ecc71; animation-delay:-1s"><div class="hilo"></div><div class="esfera"></div></div>
-  <div class="bola" style="--color:#3498db; animation-delay:-1.5s"><div class="hilo"></div><div class="esfera"></div></div>
+  <div class="bola" style="--color:#1e8449; animation-delay:-1s"><div class="hilo"></div><div class="esfera"></div></div>
+  <div class="bola" style="--color:#bdc3c7; animation-delay:-1.5s"><div class="hilo"></div><div class="esfera"></div></div>
   <div class="bola" style="--color:#c0392b; animation-delay:-2s"><div class="hilo"></div><div class="esfera"></div></div>
   <div class="bola" style="--color:#f1c40f; animation-delay:-2.5s"><div class="hilo"></div><div class="esfera"></div></div>
 </div>
