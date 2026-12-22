@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz Navidad</title>
+<style>
+  :root { --rojo:#c0392b; --verde-oscuro:#0f2a22; --dorado:#f1c40f; --texto:#fff8ec; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; min-height:100dvh;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top, #1e6b47, var(--verde-oscuro));
+    color: var(--texto);
+    display:flex; align-items:center; justify-content:center;
+    padding: 24px 20px; overflow-x:hidden;
+  }
+  canvas#nieve { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0; transition: opacity 1.5s ease; }
+  canvas#nieve.lista { opacity:1; }
+  .card { position:relative; z-index:1; width:100%; max-width:420px; text-align:center; }
+  h1 { font-size:2rem; margin:0 0 12px; color: var(--dorado); }
+  p { font-size:1.1rem; line-height:1.6; }
+
+  /* Guirnalda de bolas de Navidad (parte superior de la página) */
+  .bolas {
+    position:fixed; top:0; left:0; right:0; height:80px;
+    display:flex; justify-content:space-around; align-items:flex-start;
+    pointer-events:none; z-index:3; padding:0 10px;
+  }
+  .bola {
+    display:flex; flex-direction:column; align-items:center;
+    transform-origin: top center;
+    animation: balanceo 3s ease-in-out infinite alternate;
+  }
+  .hilo { width:2px; height:18px; background:rgba(255,255,255,.55); }
+  .esfera {
+    position:relative; width:34px; height:34px; border-radius:50%;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 28%),
+      var(--color);
+    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset -4px -5px 8px rgba(0,0,0,.25);
+    animation: brillo 2.4s ease-in-out infinite;
+  }
+  .esfera::before {
+    content:""; position:absolute; top:-5px; left:50%; transform:translateX(-50%);
+    width:10px; height:6px; background:var(--dorado); border-radius:2px;
+  }
+  @keyframes balanceo {
+    from { transform: rotate(-10deg); }
+    to   { transform: rotate(10deg); }
+  }
+  @keyframes brillo {
+    50% { filter: brightness(1.25) saturate(1.1); }
+  }
+
+  .estrella { font-size:3rem; animation: latir 2s ease-in-out infinite; display:inline-block; cursor:pointer; }
+  @keyframes latir { 50% { transform: scale(1.15) rotate(8deg); } }
+
+  /* Animación de entrada */
+  .entrada { opacity:0; transform: translateY(-30px); animation: caerEntrada .8s ease forwards; }
+  .entrada.d1 { animation-delay:.3s; }
+  .entrada.d2 { animation-delay:.7s; }
+  .entrada.d3 { animation-delay:1.1s; }
+  .entrada.d4 { animation-delay:1.5s; }
+  @keyframes caerEntrada { to { opacity:1; transform:none; } }
+
+  /* Rama de la que cuelga la bola */
+  .rama {
+    position:relative; width:min(280px, 80vw); height:10px; margin:26px auto 0;
+    background: linear-gradient(#8b5a2b, #5d3a1a); border-radius:6px;
+    box-shadow: 0 3px 6px rgba(0,0,0,.35);
+  }
+  .rama::before, .rama::after {
+    content:""; position:absolute; top:-10px; width:26px; height:8px;
+    background:#6b4423; border-radius:4px;
+  }
+  .rama::before { left:18%; transform:rotate(-30deg); }
+  .rama::after  { right:18%; transform:rotate(30deg); }
+
+  /* Colgante: cuerda + bola, balanceándose desde la rama */
+  .bola-wrap { display:flex; flex-direction:column; align-items:center; }
+  .colgante {
+    display:flex; flex-direction:column; align-items:center;
+    transform-origin: top center;
+    animation: columpio 4s ease-in-out infinite alternate;
+  }
+  @keyframes columpio {
+    from { transform: rotate(-2deg); }
+    to   { transform: rotate(2deg); }
+  }
+  .hilo-grande { width:2px; height:44px; background:rgba(255,255,255,.7); margin-bottom:-6px; }
+
+  /* Formulario dentro de una gran bola de Navidad */
+  .bola-grande {
+    position:relative; width:min(300px, 78vw); aspect-ratio:1 / 1;
+    border-radius:50%; margin:0; padding:40px 34px;
+    display:flex; flex-direction:column; justify-content:center;
+    background:
+      radial-gradient(circle at 32% 26%, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 22%),
+      radial-gradient(circle at 65% 75%, rgba(0,0,0,.28) 0, rgba(0,0,0,0) 55%),
+      var(--rojo);
+    box-shadow: 0 14px 30px rgba(0,0,0,.5), inset -12px -16px 26px rgba(0,0,0,.25);
+  }
+  /* Tapa dorada de la bola */
+  .bola-grande::before {
+    content:""; position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    width:46px; height:22px; background:var(--dorado); border-radius:5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  }
+  /* Brillo que recorre la bola */
+  .bola-grande::after {
+    content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35) 0, rgba(255,255,255,0) 18%);
+    animation: brillo 2.4s ease-in-out infinite;
+  }
+
+  input, button { width:80%; margin-left:auto; margin-right:auto; display:block; }
+  input {
+    padding:14px; font-size:1.1rem; border-radius:12px;
+    border:2px solid var(--dorado); background:rgba(0,0,0,.2); color:var(--texto);
+    text-align:center; position:relative; z-index:1;
+  }
+  input::placeholder { color: rgba(255,248,236,.7); }
+  button {
+    margin-top:14px; padding:14px; font-size:1.1rem; font-weight:bold;
+    border:none; border-radius:12px; background:var(--verde-oscuro); color:var(--dorado); cursor:pointer;
+    box-shadow: 0 4px 0 #051510; transition: transform .1s; position:relative; z-index:1;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #051510; }
+  .regalo-btn::before { content:"🎁 "; }
+
+  #mensaje { display:none; animation: aparecer 1.2s ease both; }
+  @keyframes aparecer { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform:none; } }
+
+  /* Foto estilo Polaroid */
+  .polaroid {
+    background:#fffdf7; padding:12px 12px 14px; max-width:270px; margin:22px auto 0;
+    border-radius:4px; box-shadow: 0 10px 24px rgba(0,0,0,.45);
+    transform: rotate(-3deg); animation: pegarFoto .9s ease .2s both;
+  }
+  .polaroid img { display:block; width:100%; border-radius:2px; }
+  .polaroid .pie-foto {
+    margin:10px 0 0; font-family: "Comic Sans MS", "Segoe Print", cursive;
+    font-size:1rem; color:#333; text-align:center; line-height:1.3;
+  }
+  @keyframes pegarFoto {
+    from { opacity:0; transform: rotate(-3deg) translateY(-20px) scale(.9); }
+    to   { opacity:1; transform: rotate(-3deg); }
+  }
+
+  .musica { background: var(--verde-oscuro); border:2px solid var(--dorado); margin-top:20px; }
+  .volver { background:transparent; border:1px solid var(--texto); font-weight:normal; font-size:.95rem; }
+
+  /* Easter egg: árbol */
+  .estrella.caido { animation: caer 0.8s ease-in forwards; }
+  @keyframes caer { to { transform: rotate(90deg) translateY(120px); opacity: 0; } }
+  .estrella.nuevo { animation: rebotar 0.6s ease-out both; }
+  @keyframes rebotar {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  #papanoel {
+    position: fixed; bottom: 30px; left: -100px; font-size: 4rem;
+    z-index: 2; transition: left 1.2s ease-out;
+  }
+  #papanoel.entra { left: 50%; transform: translateX(-50%); }
+
+  /* Easter egg: sobre */
+  #sobre {
+    position: relative; width: 300px; max-width: 90vw; height: 190px;
+    margin: 30px auto; cursor: pointer; perspective: 800px;
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  #sobre .cuerpo {
+    position: absolute; inset: 0; background: #e8d5b0; border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.4);
+  }
+  #sobre .solapa {
+    position: absolute; top: 0; left: 0; width: 100%; height: 50%;
+    background: #d4b483; clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top; transition: transform .6s ease; z-index: 2;
+  }
+  #sobre .pista {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding-top: 40px;
+    color: #6b4f2a; font-weight: bold; font-size: 1rem; z-index: 3;
+    pointer-events: none; animation: parpadeo 1.6s ease-in-out infinite;
+  }
+  @keyframes parpadeo { 50% { opacity: .35; } }
+  #sobre.abierto .solapa { transform: rotateX(180deg); }
+  #sobre.abierto { opacity: 0; transform: scale(.8); }
+
+  /* La carta aparece debajo del sobre, con altura natural */
+  #carta {
+    background: #fffaf0; color: #333; border-radius: 10px;
+    padding: 24px 20px; margin: 20px auto 0; max-width: 360px;
+    text-align: left; box-shadow: 0 4px 16px rgba(0,0,0,.3);
+    animation: subir .9s ease both;
+  }
+  #carta h2 { margin: 0 0 12px; font-size: 1.3rem; color: #c0392b; text-align: center; }
+  #carta p { font-size: 1.05rem; line-height: 1.6; margin: 0; color: #333; }
+  @keyframes subir { from { opacity:0; transform: translateY(40px); } to { opacity:1; transform:none; } }
+
+  /* Transición: nieve que cubre la pantalla al volver */
+  #capaNieve {
+    position: fixed; inset: 0; background: #fff; opacity: 0;
+    pointer-events: none; z-index: 5;
+  }
+  #nieveCaer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 6;
+  }
+
+  /* Confeti al abrir la carta */
+  #confeti {
+    position: fixed; inset: 0; pointer-events: none; z-index: 7;
+  }
+</style>
+</head>
+<body>
+<canvas id="nieve"></canvas>
+
+<div class="bolas">
+  <div class="bola" style="--color:#c0392b; animation-delay:0s"><div class="hilo"></div><div class="esfera"></div></div>
+  <div class="bola" style="--color:#f1c40f; animation-delay:-0.5s"><div class="hilo"></div><div class="esfera"></div></div>
+  <div class="bola" style="--color:#2ecc71; animation-delay:-1s"><div class="hilo"></div><div class="esfera"></div></div>
+  <div class="bola" style="--color:#3498db; animation-delay:-1.5s"><div class="hilo"></div><div class="esfera"></div></div>
+  <div class="bola" style="--color:#c0392b; animation-delay:-2s"><div class="hilo"></div><div class="esfera"></div></div>
+  <div class="bola" style="--color:#f1c40f; animation-delay:-2.5s"><div class="hilo"></div><div class="esfera"></div></div>
+</div>
+
+<div class="card">
+  <div class="estrella entrada d1" id="arbol">🎄</div>
+
+  <section id="inicio">
+    <h1 class="entrada d2">Feliz Navidad</h1>
+    <p class="entrada d3">Escribe cómo te llamas o qué relación tienes conmigo.</p>
+
+    <div class="rama entrada d4"></div>
+
+    <div class="bola-wrap entrada d4">
+      <div class="colgante">
+        <div class="hilo-grande"></div>
+        <form id="formulario" class="bola-grande">
+          <input id="nombre" placeholder="Escribe aquí..." autocomplete="off" required>
+          <button type="submit" class="regalo-btn">Entrar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="mensaje">
+    <div id="sobre">
+      <div class="solapa"></div>
+      <div class="cuerpo"></div>
+      <div class="pista">✉️ Pulsa para abrir</div>
+    </div>
+
+    <div id="carta" hidden>
+      <h2 id="titulo"></h2>
+      <p id="texto"></p>
+    </div>
+
+    <div id="contenido" hidden>
+      <div class="polaroid" id="polaroid" hidden>
+        <img id="foto" alt="">
+        <p class="pie-foto" id="pie"></p>
+      </div>
+      <audio id="audio" loop src="musica-navidad.mp3"></audio>
+      <button class="musica" id="btnMusica">🔊 Dale play a la música</button>
+      <button class="volver" id="btnVolver">Volver</button>
+    </div>
+  </section>
+</div>
+
+<div id="capaNieve"></div>
+<canvas id="nieveCaer"></canvas>
+<canvas id="confeti"></canvas>
+
+<script>
+// ====== 1. MENSAJES PERSONALIZADOS (edítalos a tu gusto) ======
+const MENSAJES = {
+  papa: {
+    titulo: "¡Feliz Navidad, Papa!",
+    texto: "Este es el regalo que me pediste jeje. Gracias por ser un buen padre para mí y para Irene, por el cariño que nos das, darnos nuestro apoyo y por muchas cosas más. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    foto: "foto-papa.jpg",
+    pie: "Un recuerdo nuestro"
+  },
+  mama: {
+    titulo: "¡Feliz Navidad, Mami!",
+    texto: "Gracias por ser una buena madre para mí y para Irene, por el cariño y apoyo que nos das y por muchas cosas más. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    foto: "foto-mama.jpg",
+    pie: "Un recuerdo nuestro"
+  },
+  hermana: {
+    titulo: "¡Feliz Navidad, Irene!",
+    texto: "He pensado también en ti jeje. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    foto: "foto-irene.jpg",
+    pie: "Un recuerdo nuestro"
+  },
+  abuelo: {
+    titulo: "¡Feliz Navidad, Yayo Miguel!",
+    texto: "Gracias por todo lo que nos has enseñado, tanto a mí como a Irene. Gracias por ser un buen abuelo. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    foto: "foto-miguel.jpg",
+    pie: "Un recuerdo nuestro"
+  },
+  abuelaMaterna: {
+    titulo: "¡Feliz Navidad, Yaya Puri!",
+    texto: "Gracias por todo lo que nos has enseñado, tanto a mí como a Irene. Gracias por ser una buena abuela. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    foto: "foto-puri.jpg",
+    pie: "Un recuerdo nuestro"
+  },
+  abuelaPaterna: {
+    titulo: "¡Feliz Navidad, Yaya Rosi!",
+    texto: "Gracias por ser amable y cariñosa conmigo y con Irene, y también con tus hijos. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    foto: "foto-rosi.jpg",
+    pie: "Un recuerdo nuestro"
+  },
+  tio: {
+    titulo: "¡Feliz Navidad, Titi!",
+    texto: "Gracias por ser un buen tío tanto para mí como para Irene. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    foto: "foto-santiago.jpg",
+    pie: "Un recuerdo nuestro"
+  },
+  otro: {
+    titulo: "¡Feliz Navidad!",
+    texto: "Gracias por estar en mi vida. Espero que pases unas fiestas llenas de cariño.",
+    foto: null,
+    pie: ""
+  }
+};
+
+// ====== 2. VARIANTES QUE ACEPTA CADA PERSONA ======
+const ALIAS = {
+  papa:          ["papa", "pa", "padre", "pablo"],
+  mama:          ["mama", "ma", "madre", "vanesa", "vane"],
+  hermana:       ["hermana", "hermanita", "irene"],
+  abuelo:        ["abuelo", "miguel", "yayo", "yayo miguel"],
+  abuelaMaterna: ["puri", "purificacion", "abuela puri"],
+  abuelaPaterna: ["rosa", "rosi", "abuela rosa", "abuela rosi"],
+  tio:           ["santiago", "tio", "santi", "titi"]
+};
+
+// Quita tildes, mayúsculas y espacios
+function normalizar(texto) {
+  return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function buscarClave(nombre) {
+  const n = normalizar(nombre);
+  for (const clave in ALIAS) {
+    if (ALIAS[clave].some(a => normalizar(a) === n)) return clave;
+  }
+  return "otro";
+}
+
+// ====== 3. LÓGICA DE LA PÁGINA ======
+const $ = id => document.getElementById(id);
+const audio = $("audio");
+const btnMusica = $("btnMusica");
+
+$("formulario").addEventListener("submit", e => {
+  e.preventDefault();
+  const entrada = $("nombre").value;
+  const clave = buscarClave(entrada);
+  const datos = MENSAJES[clave];
+
+  $("titulo").textContent = clave === "otro" ? `¡Feliz Navidad, ${entrada.trim()}!` : datos.titulo;
+  $("texto").textContent = datos.texto;
+
+  // Foto Polaroid: si no hay foto o no existe el archivo, no se muestra
+  const img = $("foto");
+  const pol = $("polaroid");
+  $("pie").textContent = datos.pie || "";
+  if (datos.foto) {
+    img.src = datos.foto;
+    pol.hidden = false;
+    img.onerror = () => { pol.hidden = true; };
+  } else {
+    pol.hidden = true;
+  }
+
+  $("inicio").style.display = "none";
+  $("mensaje").style.display = "block";
+
+  // Estado inicial: sobre cerrado, carta y contenido ocultos
+  const sobre = $("sobre");
+  sobre.style.display = "block";
+  sobre.classList.remove("abierto");
+  $("carta").hidden = true;
+  $("contenido").hidden = true;
+
+  sobre.onclick = () => {
+    sobre.classList.add("abierto");
+    sobre.onclick = null;
+    lanzarConfeti();
+    setTimeout(() => {
+      sobre.style.display = "none";
+      $("carta").hidden = false;
+      $("contenido").hidden = false;
+    }, 900);
+  };
+});
+
+// La música solo puede empezar tras tocar (los móviles lo exigen)
+btnMusica.addEventListener("click", () => {
+  if (audio.paused) {
+    audio.play().catch(() => {});
+    btnMusica.textContent = "🔇 Pausar música";
+  } else {
+    audio.pause();
+    btnMusica.textContent = "🔊 Dale play a la música";
+  }
+});
+
+$("btnVolver").addEventListener("click", () => {
+  if (volviendo) return;   // evita pulsarlo dos veces
+  volviendo = true;
+
+  audio.pause();
+  btnMusica.textContent = "🔊 Dale play a la música";
+
+  // 1. La nieve cubre la pantalla
+  blancoObjetivo = 1;
+
+  // 2. Cuando está blanca, cambia a la pantalla de inicio
+  const esperar = setInterval(() => {
+    if (nivelBlanco >= 1) {
+      clearInterval(esperar);
+      $("mensaje").style.display = "none";
+      $("inicio").style.display = "block";
+      $("nombre").value = "";
+      copasCaer = [];
+
+      // 3. El blanco se desvanece y deja ver el inicio
+      setTimeout(() => {
+        blancoObjetivo = 0;
+        volviendo = false;
+      }, 300);
+    }
+  }, 50);
+});
+
+// ====== EASTER EGG: EL ÁRBOL ======
+const arbol = $("arbol");
+let ocupado = false;
+
+arbol.addEventListener("click", () => {
+  if (ocupado) return;
+  ocupado = true;
+
+  // 1. El árbol se cae
+  arbol.classList.add("caido");
+
+  // 2. Aparece Papá Noel desde la izquierda
+  const papanoel = document.createElement("div");
+  papanoel.id = "papanoel";
+  papanoel.textContent = "🎅";
+  document.body.appendChild(papanoel);
+  setTimeout(() => papanoel.classList.add("entra"), 100);
+
+  // 3. Papá Noel coloca un árbol nuevo
+  setTimeout(() => {
+    arbol.classList.remove("caido");
+    arbol.classList.add("nuevo");
+    papanoel.remove();
+  }, 2000);
+
+  // 4. Se puede volver a jugar
+  setTimeout(() => {
+    arbol.classList.remove("nuevo");
+    ocupado = false;
+  }, 2700);
+});
+
+// ====== 4. NIEVE ANIMADA DE FONDO ======
+const canvas = $("nieve");
+const ctx = canvas.getContext("2d");
+let copos = [];
+
+function ajustarCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+ajustarCanvas();
+window.addEventListener("resize", ajustarCanvas);
+
+for (let i = 0; i < 60; i++) {
+  copos.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 3 + 1,
+    v: Math.random() * 0.8 + 0.3
+  });
+}
+
+function dibujarNieve() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  copos.forEach(c => {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fill();
+    c.y += c.v;
+    if (c.y > canvas.height) { c.y = -5; c.x = Math.random() * canvas.width; }
+  });
+  requestAnimationFrame(dibujarNieve);
+}
+dibujarNieve();
+// La nieve de fondo se enciende con la animación de entrada
+setTimeout(() => canvas.classList.add("lista"), 200);
+
+// ====== 5. TRANSICIÓN DE NIEVE AL VOLVER ======
+const capaNieve = $("capaNieve");
+const canvasCaer = $("nieveCaer");
+const ctxCaer = canvasCaer.getContext("2d");
+let copasCaer = [];
+let nivelBlanco = 0;          // lo que se ve ahora (0 = nada, 1 = todo blanco)
+let blancoObjetivo = 0;       // hacia dónde va el blanco
+let velocidadBlanco = 0.012;  // cuánto sube o baja por fotograma (más alto = más rápido)
+let volviendo = false;
+
+function ajustarCanvasCaer() {
+  canvasCaer.width = window.innerWidth;
+  canvasCaer.height = window.innerHeight;
+}
+ajustarCanvasCaer();
+window.addEventListener("resize", ajustarCanvasCaer);
+
+function soltarCopos(cantidad) {
+  for (let i = 0; i < cantidad; i++) {
+    copasCaer.push({
+      x: Math.random() * canvasCaer.width,
+      y: -10,
+      r: Math.random() * 4 + 2,
+      v: Math.random() * 1.5 + 1
+    });
+  }
+}
+
+function animarCaida() {
+  ctxCaer.clearRect(0, 0, canvasCaer.width, canvasCaer.height);
+  ctxCaer.fillStyle = "#fff";
+  copasCaer.forEach(c => {
+    ctxCaer.beginPath();
+    ctxCaer.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctxCaer.fill();
+    c.y += c.v;
+    c.x += Math.sin(c.y / 20) * 0.5;
+  });
+  // Quita los copos que ya salieron por abajo
+  copasCaer = copasCaer.filter(c => c.y <= canvasCaer.height + 10);
+
+  // Mientras el blanco sube, sigue cayendo nieve
+  if (nivelBlanco < blancoObjetivo && Math.random() < 0.25) {
+    soltarCopos(2);
+  }
+
+  // El blanco sube o baja hacia el objetivo
+  if (nivelBlanco < blancoObjetivo) {
+    nivelBlanco = Math.min(blancoObjetivo, nivelBlanco + velocidadBlanco);
+  } else if (nivelBlanco > blancoObjetivo) {
+    nivelBlanco = Math.max(blancoObjetivo, nivelBlanco - velocidadBlanco);
+  }
+  capaNieve.style.opacity = nivelBlanco;
+
+  requestAnimationFrame(animarCaida);
+}
+animarCaida();
+
+// ====== 6. CONFETI AL ABRIR LA CARTA ======
+function lanzarConfeti() {
+  const c = $("confeti");
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  const cx = c.getContext("2d");
+  const colores = ["#e74c3c", "#f1c40f", "#2ecc71", "#3498db", "#ffffff", "#e67e22", "#9b59b6"];
+
+  // Sale desde el centro del sobre, con explosión hacia arriba
+  let piezas = Array.from({ length: 150 }, () => ({
+    x: c.width / 2 + (Math.random() - 0.5) * 60,
+    y: c.height * 0.45,
+    vx: (Math.random() - 0.5) * 14,
+    vy: -Math.random() * 12 - 4,
+    g: 0.22 + Math.random() * 0.08,
+    w: Math.random() * 8 + 5,
+    h: Math.random() * 5 + 4,
+    rot: Math.random() * 360,
+    vr: (Math.random() - 0.5) * 12,
+    color: colores[Math.floor(Math.random() * colores.length)]
+  }));
+
+  function frame() {
+    cx.clearRect(0, 0, c.width, c.height);
+    piezas.forEach(p => {
+      p.vy += p.g;          // gravedad
+      p.vx *= 0.99;         // rozamiento del aire
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      cx.save();
+      cx.translate(p.x, p.y);
+      cx.rotate(p.rot * Math.PI / 180);
+      cx.fillStyle = p.color;
+      cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cx.restore();
+    });
+    piezas = piezas.filter(p => p.y < c.height + 20);
+    if (piezas.length) {
+      requestAnimationFrame(frame);
+    } else {
+      cx.clearRect(0, 0, c.width, c.height);
+    }
+  }
+  frame();
+}
+</script>
+</body>
+</html>
