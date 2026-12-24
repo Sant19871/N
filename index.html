@@ -402,9 +402,26 @@ $("formulario").addEventListener("submit", e => {
   };
 });
 
-// La música solo puede empezar tras tocar (los móviles lo exigen)
+// ====== MÚSICA DESDE EL INICIO ======
+// El navegador bloquea el sonido hasta el primer toque, así que
+// la música empieza silenciada y se activa con el primer toque en la página.
+audio.muted = true;
+audio.play().catch(() => {});
+
+function activarMusica() {
+  audio.muted = false;
+  audio.play().catch(() => {});
+  btnMusica.textContent = "🔇 Pausar música";
+  document.removeEventListener("pointerdown", activarMusica);
+  document.removeEventListener("keydown", activarMusica);
+}
+document.addEventListener("pointerdown", activarMusica);
+document.addEventListener("keydown", activarMusica);
+
+// Botón de pausa/play dentro de la carta
 btnMusica.addEventListener("click", () => {
   if (audio.paused) {
+    audio.muted = false;
     audio.play().catch(() => {});
     btnMusica.textContent = "🔇 Pausar música";
   } else {
@@ -417,8 +434,7 @@ $("btnVolver").addEventListener("click", () => {
   if (volviendo) return;   // evita pulsarlo dos veces
   volviendo = true;
 
-  audio.pause();
-  btnMusica.textContent = "🔊 Dale play a la música";
+  // La música sigue sonando al volver al formulario
 
   // 1. La nieve cubre la pantalla
   blancoObjetivo = 1;
