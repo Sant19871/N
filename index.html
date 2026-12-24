@@ -488,7 +488,7 @@
         <p class="pie-foto" id="pie"></p>
       </div>
       <audio id="audio" loop src="musica-navidad.mp3"></audio>
-      <button type="button" class="quiz-btn" id="btnQuiz">🏆 Quiz familiar (5 €)</button>
+      <button type="button" class="quiz-btn" id="btnQuiz">🏆 Quiz familiar (El que consiga más puntos se lleva 5 €)</button>
       <button type="button" class="musica" id="btnMusica">🔊 Dale play a la música</button>
       <button type="button" class="volver" id="btnVolver">Volver</button>
     </div>
@@ -563,44 +563,44 @@
 // ====== 1. MENSAJES PERSONALIZADOS (edítalos a tu gusto) ======
 const MENSAJES = {
   papa: {
-    titulo: "🎄¡Feliz Navidad, Papa!🎄",
-    texto: "Este es el regalo que me pediste jeje. Gracias por ser un buen padre para mí y para Irene, por el cariño que nos das, darnos nuestro apoyo y por muchas cosas más. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    titulo: "🎄¡Feliz Navidad, Papá!🎄",
+    texto: "Este es el regalo que me pediste jeje. Gracias por ser un buen padre para mí y para Irene, por el cariño que nos das, darnos tu apoyo, por esas risas que nos das y por muchas cosas más. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
     foto: "foto-papa.jpg",
     pie: "Un recuerdo nuestro"
   },
   mama: {
-    titulo: "🎄¡Feliz Navidad, Mami!🎄",
-    texto: "Este es el regalo que he estado haciendo estos días que no queria que vieses hasta el dia de hoy jeje. Gracias por ser una buena madre para mí y para Irene, por el cariño y apoyo que nos das y por muchas cosas más, tambien por confiar en mi. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    titulo: "🎄¡Feliz Navidad, Mamá!🎄",
+    texto: "Este es el regalo que he estado haciendo estos días que no quería que vieses hasta el dia de hoy jeje. Gracias por ser una buena madre para mí y para Irene, por el cariño y apoyo que nos das y por muchas cosas más. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
     foto: "foto-mama.jpg",
     pie: "Un recuerdo nuestro"
   },
   hermana: {
     titulo: "🎄¡Feliz Navidad, Irene!🎄",
-    texto: "He pensado también en ti jeje, Duke te agradece por ser la mejor madre que un perro pueda tener y espera que lo sigas siendo durante el resto de sus vidas🐶🐶. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    texto: "He pensado también en ti jeje, Duke te agradece por ser la mejor madre que un perro pueda tener y espera que lo sigas siendo para siempre🐶🐶. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
     foto: "foto-irene.jpg",
     pie: "Un recuerdo nuestro"
   },
   abuelo: {
     titulo: "🎄¡Feliz Navidad, Yayo Miguel!🎄",
-    texto: "Gracias por todo lo que nos has enseñado, tanto a mí como a Irene. Gracias por ser un buen abuelo y padre, ayudando a mamá cuando lo necesite . He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    texto: "Gracias por todo lo que nos has enseñado, tanto a mí, como a Irene y como a mamá. Gracias por ser un buen abuelo y padre, ayudando a mamá cuando lo necesite. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
     foto: "foto-miguel.jpg",
     pie: "Un recuerdo nuestro"
   },
   abuelaMaterna: {
     titulo: "🎄¡Feliz Navidad, Yaya Puri!🎄",
-    texto: "Gracias por todo lo que nos has enseñado, tanto a mí como a Irene. Gracias por ser una buena abuela y madre, ayudando a mamá cuando lo necesite. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    texto: "Gracias por todo lo que nos has enseñado, tanto a mí, como a Irene y como a mamá. Gracias por ser una buena abuela y madre, ayudando a mamá cuando lo necesite. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
     foto: "foto-puri.jpg",
     pie: "Un recuerdo nuestro"
   },
   abuelaPaterna: {
     titulo: "🎄¡Feliz Navidad, Yaya Rosi!🎄",
-    texto: "Gracias por ser amable y cariñosa conmigo, con Irene, y también con tus hijos y familiares. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    texto: "Gracias por ser amable y cariñosa conmigo, con Irene, y también con tus hijos y familiares, siendo una persona con un corazón enorme. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
     foto: "foto-rosi.jpg",
     pie: "Un recuerdo nuestro"
   },
   tio: {
-    titulo: "🎄¡Feliz Navidad, Titi!🎄",
-    texto: "Gracias por ser un buen tío tanto para mí como para Irene, gracias por todas esas risas que nos das y por muchas cosas mas. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
+    titulo: "🎄¡Feliz Navidad, Tio Santi!🎄",
+    texto: "Gracias por ser un buen tío tanto para mí como para Irene, por todas esas risas que nos das y por muchas cosas más. He puesto mucho esfuerzo en esta página para ti. Espero que te guste tanto como me ha gustado hacerla. Te quiero.😘🎄",
     foto: "foto-santiago.jpg",
     pie: "Un recuerdo nuestro"
   },
@@ -616,7 +616,7 @@ const MENSAJES = {
 const ALIAS = {
   papa:          ["papa", "pa", "padre", "pablo"],
   mama:          ["mama", "ma", "madre", "vanesa", "vane"],
-  hermana:       ["hermana", "hermanita", "irene"],
+  hermana:       ["hermana", "hermanita", "irene", "ire"],
   abuelo:        ["abuelo", "miguel", "yayo", "yayo miguel", "miguel angel"],
   abuelaMaterna: ["puri", "purificacion", "abuela puri"],
   abuelaPaterna: ["rosa", "rosi", "abuela rosa", "abuela rosi"],
@@ -630,7 +630,7 @@ const NOMBRES_MOSTRAR = {
   abuelo: "Yayo Miguel",
   abuelaMaterna: "Yaya Puri",
   abuelaPaterna: "Yaya Rosi",
-  tio: "Titi"
+  tio: "Tio Santi"
 };
 
 // ====== 3. PREGUNTAS DEL QUIZ (edita aquí si quieres cambiar algo) ======
