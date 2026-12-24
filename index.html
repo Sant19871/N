@@ -7,13 +7,15 @@
 <style>
   :root { --rojo:#c0392b; --verde-oscuro:#0f2a22; --dorado:#f1c40f; --texto:#fff8ec; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin:0; min-height:100vh; min-height:100dvh;
     font-family: system-ui, -apple-system, sans-serif;
     background: radial-gradient(circle at top, #1e6b47, var(--verde-oscuro));
     color: var(--texto);
     display:flex; align-items:center; justify-content:center;
-    padding: 24px 20px; overflow-x:hidden;
+    padding: 72px 20px 32px; overflow-x:hidden;
+    -webkit-tap-highlight-color: transparent;
   }
   canvas#nieve { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0; transition: opacity 1.5s ease; }
   canvas#nieve.lista { opacity:1; }
@@ -114,7 +116,7 @@
     animation: brillo 2.4s ease-in-out infinite;
   }
 
-  input, button { width:80%; margin-left:auto; margin-right:auto; display:block; }
+  input, button { width:80%; margin-left:auto; margin-right:auto; display:block; touch-action:manipulation; }
   input {
     padding:14px; font-size:1.1rem; border-radius:12px;
     border:2px solid var(--dorado); background:rgba(0,0,0,.2); color:var(--texto);
@@ -148,8 +150,14 @@
     to   { opacity:1; transform: rotate(-3deg); }
   }
 
-  .musica { background: var(--verde-oscuro); border:2px solid var(--dorado); margin-top:20px; }
-  .volver { background:transparent; border:1px solid var(--texto); font-weight:normal; font-size:.95rem; }
+  .quiz-btn {
+    margin-top:22px; background: var(--dorado); color: var(--verde-oscuro);
+    border:none; box-shadow: 0 4px 0 #b7950b;
+  }
+  .quiz-btn:active { box-shadow: 0 1px 0 #b7950b; }
+  .musica { background: var(--verde-oscuro); border:2px solid var(--dorado); margin-top:14px; }
+  .volver { background:transparent; border:1px solid var(--texto); font-weight:normal; font-size:.95rem; box-shadow:none; }
+  .volver:active { box-shadow:none; }
 
   /* Easter egg: árbol */
   .estrella.caido { animation: caer 0.8s ease-in forwards; }
@@ -202,6 +210,219 @@
   #carta p { font-size: 1.05rem; line-height: 1.6; margin: 0; color: #333; }
   @keyframes subir { from { opacity:0; transform: translateY(40px); } to { opacity:1; transform:none; } }
 
+  /* ====== QUIZ FAMILIAR ====== */
+  #quiz { display:none; animation: aparecer .6s ease both; }
+
+  .quiz-tarjeta {
+    position: relative;
+    background: #fffaf0; color: #2b2b2b; border-radius: 16px;
+    padding: 26px 22px; margin: 22px auto 18px;
+    width: calc(100% - 14px); max-width: 380px;
+    border: 3px solid var(--dorado);
+    box-shadow: 0 12px 28px rgba(0,0,0,.45), 0 0 22px rgba(241,196,15,.18);
+    animation: subir .5s ease both;
+  }
+  .quiz-tarjeta h2 {
+    margin: 0 0 10px; font-size: 1.45rem; color: var(--rojo);
+  }
+  .quiz-tarjeta p {
+    margin: 0 0 12px; font-size: 1rem; line-height: 1.5; color: #3b3b3b;
+  }
+
+  /* Guirnalda de bombillas alrededor del cuadro del cuestionario */
+  .guirnalda-borde {
+    position: absolute;
+    inset: -7px;
+    border: 2px solid #0c2b1e;
+    border-radius: 21px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .borde-arriba,
+  .borde-abajo {
+    position: absolute; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .borde-arriba { top: -7px; }
+  .borde-abajo  { bottom: -7px; flex-direction: row-reverse; }
+  .borde-izq,
+  .borde-der {
+    position: absolute; top: 26px; bottom: 26px;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  }
+  .borde-izq { left: -7px; flex-direction: column-reverse; }
+  .borde-der { right: -7px; }
+
+  .luz-navidad {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 35% 32%, #fff 0%, var(--luz-centro) 42%, var(--luz-borde) 100%);
+    box-shadow: 0 0 8px 2px var(--luz-brillo), 0 0 16px 4px var(--luz-suave);
+    animation: titilar 1.5s ease-in-out infinite;
+  }
+  @keyframes titilar {
+    0%, 100% { opacity: 1; transform: scale(1.12); filter: brightness(1.22); }
+    50%      { opacity: .45; transform: scale(.86); filter: brightness(.78); }
+  }
+
+  .quiz-reglas {
+    background: #f5ebd6; border-radius: 10px; padding: 12px 14px;
+    margin: 14px 0 18px; font-size: .95rem; color: #4a3519; line-height: 1.45;
+  }
+  .quiz-empezar {
+    width: 100%; background: var(--rojo); color: var(--texto);
+    box-shadow: 0 4px 0 #8a261c; font-size: 1.15rem; margin-top: 8px;
+  }
+  .quiz-empezar:active { box-shadow: 0 1px 0 #8a261c; }
+
+  /* Barra superior del juego */
+  .quiz-barra-superior {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin: 14px auto 10px;
+    width: calc(100% - 14px); max-width: 380px;
+    font-size: .95rem; font-weight: bold;
+  }
+  .quiz-chip {
+    background: rgba(0,0,0,.32); border: 1.5px solid rgba(241,196,15,.7);
+    color: var(--texto); padding: 6px 12px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .quiz-chip.timer {
+    border-color: var(--dorado); color: var(--dorado); min-width: 88px;
+  }
+
+  .quiz-progreso-wrap {
+    width: calc(100% - 14px); max-width: 380px; height: 8px; margin: 0 auto 22px;
+    background: rgba(0,0,0,.35); border-radius: 999px; overflow: hidden;
+  }
+  .quiz-progreso-barra {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--rojo), var(--dorado));
+    border-radius: 999px; transition: width .35s ease;
+  }
+
+  #quizPregunta {
+    margin: 0 0 18px; font-size: 1.2rem; line-height: 1.4;
+    color: var(--verde-oscuro); text-align: center;
+  }
+
+  .quiz-opciones { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opcion {
+    width: 100%; margin: 0; padding: 13px 14px;
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    font-size: 1.02rem; font-weight: 600; line-height: 1.3;
+    background: var(--verde-oscuro); color: var(--texto);
+    border: 2px solid transparent; border-radius: 12px;
+    box-shadow: 0 4px 0 #051510;
+    transition: transform .1s, background .2s, opacity .2s, border-color .2s;
+  }
+  .quiz-opcion:disabled { cursor: default; }
+  .quiz-opcion:disabled:active { transform: none; box-shadow: 0 4px 0 #051510; }
+  .opcion-letra {
+    flex: 0 0 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--dorado); color: var(--verde-oscuro);
+    font-weight: 800; font-size: .92rem;
+  }
+  .opcion-texto { flex: 1; }
+  .opcion-estado { font-size: 1.2rem; font-weight: 900; min-width: 18px; text-align: right; }
+
+  .quiz-opcion.correcta {
+    background: #1e8449; border-color: #a9dfbf; color: #fff;
+    box-shadow: 0 4px 0 #145a32; opacity: 1;
+  }
+  .quiz-opcion.correcta .opcion-letra { background: #fff; color: #1e8449; }
+  .quiz-opcion.incorrecta {
+    background: var(--rojo); border-color: #f5b7b1; color: #fff;
+    box-shadow: 0 4px 0 #7b241c; opacity: 1;
+  }
+  .quiz-opcion.incorrecta .opcion-letra { background: #fff; color: var(--rojo); }
+  .quiz-opcion.atenuada { opacity: .48; }
+
+  .quiz-feedback {
+    margin-top: 16px; padding: 11px 14px; border-radius: 10px;
+    font-weight: 700; font-size: .98rem; line-height: 1.35;
+  }
+  .quiz-feedback.ok { background: #d4efdf; color: #145a32; border: 1.5px solid #1e8449; }
+  .quiz-feedback.mal { background: #fadbd8; color: #78281f; border: 1.5px solid var(--rojo); }
+
+  .quiz-siguiente {
+    width: 100%; margin-top: 14px; background: var(--dorado);
+    color: var(--verde-oscuro); box-shadow: 0 4px 0 #b7950b;
+  }
+  .quiz-siguiente:active { box-shadow: 0 1px 0 #b7950b; }
+
+  .quiz-puntos-pie {
+    margin-top: 20px; margin-bottom: 8px; font-size: .92rem; color: rgba(255,248,236,.85);
+    font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  #btnQuizCarta { margin-top: 20px; }
+
+  /* Pantalla final con puntuación gigante */
+  .final-tarjeta {
+    background: linear-gradient(165deg, #fffaf0, #f5e6c8);
+    padding: 30px 22px 26px;
+  }
+  .final-trofeo {
+    font-size: 3rem; line-height: 1; margin-bottom: 6px;
+    display: inline-block; cursor: pointer;
+    user-select: none; -webkit-user-select: none;
+  }
+  .final-trofeo.salto { animation: saltoTrofeo .45s ease; }
+  @keyframes saltoTrofeo {
+    0%   { transform: scale(1) rotate(0deg); }
+    30%  { transform: scale(1.28) rotate(-10deg); }
+    65%  { transform: scale(1.12) rotate(8deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .final-etiqueta {
+    font-size: .95rem; font-weight: 700; color: #6b4f2a;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
+  }
+  .final-puntos {
+    font-size: clamp(3.4rem, 16vw, 4.9rem);
+    font-weight: 900; line-height: 1; color: var(--rojo);
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 rgba(0,0,0,.08);
+  }
+  .final-unidad {
+    font-size: 1rem; font-weight: 800; color: var(--verde-oscuro);
+    letter-spacing: .16em; margin-top: 6px;
+  }
+  .final-sobre {
+    font-size: .88rem; color: #6b4f2a; margin-top: 2px;
+  }
+  .final-stats {
+    display: flex; gap: 10px; margin: 22px 0 14px;
+  }
+  .final-stat {
+    flex: 1; background: rgba(15,42,34,.08);
+    border: 1.5px solid rgba(15,42,34,.15);
+    border-radius: 12px; padding: 12px 8px;
+  }
+  .final-stat-valor {
+    font-size: 1.35rem; font-weight: 800; color: var(--verde-oscuro);
+    font-variant-numeric: tabular-nums;
+  }
+  .final-stat-label {
+    font-size: .8rem; font-weight: 700; color: #6b4f2a; margin-top: 2px;
+  }
+  .final-nota {
+    margin: 0 !important; font-size: .95rem !important;
+    font-weight: 700; color: var(--rojo) !important;
+  }
+
+  /* Easter egg: lluvia de billetes y monedas */
+  .billete-lluvia {
+    position: fixed; top: -50px; pointer-events: none; z-index: 8;
+    user-select: none; will-change: transform, opacity;
+    animation: caerBillete var(--dur, 2.4s) linear forwards;
+  }
+  @keyframes caerBillete {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translate3d(var(--desvio, 0px), 112vh, 0) rotate(var(--giro, 360deg)); opacity: 0; }
+  }
+
   /* Transición: nieve que cubre la pantalla al volver */
   #capaNieve {
     position: fixed; inset: 0; background: #fff; opacity: 0;
@@ -211,7 +432,7 @@
     position: fixed; inset: 0; pointer-events: none; z-index: 6;
   }
 
-  /* Confeti al abrir la carta */
+  /* Confeti al abrir la carta y al acabar el quiz */
   #confeti {
     position: fixed; inset: 0; pointer-events: none; z-index: 7;
   }
@@ -267,9 +488,70 @@
         <p class="pie-foto" id="pie"></p>
       </div>
       <audio id="audio" loop src="musica-navidad.mp3"></audio>
-      <button class="musica" id="btnMusica">🔊 Dale play a la música</button>
-      <button class="volver" id="btnVolver">Volver</button>
+      <button type="button" class="quiz-btn" id="btnQuiz">🏆 Quiz familiar (5 €)</button>
+      <button type="button" class="musica" id="btnMusica">🔊 Dale play a la música</button>
+      <button type="button" class="volver" id="btnVolver">Volver</button>
     </div>
+  </section>
+
+  <section id="quiz">
+    <!-- Pantalla previa al empezar -->
+    <div id="quizIntro" class="quiz-tarjeta">
+      <h2>🏆 Quiz familiar</h2>
+      <p>¡Hola, <strong id="quizNombreIntro"></strong>! ¿Listo para jugar por los <strong>5 €</strong>?</p>
+      <div class="quiz-reglas">
+        ⏱ <strong>5 preguntas navideñas</strong><br>
+        Cuanto más rápido aciertes, más puntos sumas (hasta <strong>1.000 pts</strong> por pregunta).
+      </div>
+      <button type="button" class="quiz-empezar" id="btnEmpezarQuiz">🚀 Empezar</button>
+    </div>
+
+    <!-- Pregunta en curso -->
+    <div id="quizJuego" hidden>
+      <div class="quiz-barra-superior">
+        <span class="quiz-chip" id="quizProgreso">Pregunta 1/5</span>
+        <span class="quiz-chip timer" id="quizTimer">⏱ 0,0 s</span>
+      </div>
+      <div class="quiz-progreso-wrap">
+        <div class="quiz-progreso-barra" id="quizBarra"></div>
+      </div>
+
+      <div class="quiz-tarjeta">
+        <h2 id="quizPregunta"></h2>
+        <div class="quiz-opciones" id="quizOpciones"></div>
+        <div class="quiz-feedback" id="quizFeedback" hidden></div>
+        <button type="button" class="quiz-siguiente" id="btnSiguiente" hidden>Siguiente pregunta →</button>
+      </div>
+
+      <div class="quiz-puntos-pie">Puntuación actual: <strong id="quizPuntosVivos">0</strong> pts</div>
+    </div>
+
+    <!-- Puntuación final gigante -->
+    <div id="quizFinal" hidden>
+      <div class="quiz-tarjeta final-tarjeta">
+        <div class="final-trofeo" id="finalTrofeo">🏆</div>
+        <div class="final-etiqueta">Puntuación de <span id="finalNombre"></span></div>
+        <div class="final-puntos" id="finalPuntos">0</div>
+        <div class="final-unidad">PUNTOS</div>
+        <div class="final-sobre">de 5.000 posibles</div>
+
+        <div class="final-stats">
+          <div class="final-stat">
+            <div class="final-stat-valor" id="finalAciertos">0 / 5</div>
+            <div class="final-stat-label">Aciertos</div>
+          </div>
+          <div class="final-stat">
+            <div class="final-stat-valor" id="finalTiempo">0,0 s</div>
+            <div class="final-stat-label">Tiempo total</div>
+          </div>
+        </div>
+
+        <p class="final-nota">¡Enséñame esta pantalla! 🎄</p>
+      </div>
+    </div>
+
+    <button type="button" class="volver" id="btnQuizCarta">Volver a la carta</button>
+    <button type="button" class="volver" id="btnQuizInicio">Volver al inicio</button>
   </section>
 </div>
 
@@ -341,6 +623,45 @@ const ALIAS = {
   tio:           ["santiago", "tio", "santi", "titi"]
 };
 
+const NOMBRES_MOSTRAR = {
+  papa: "Papa",
+  mama: "Mami",
+  hermana: "Irene",
+  abuelo: "Yayo Miguel",
+  abuelaMaterna: "Yaya Puri",
+  abuelaPaterna: "Yaya Rosi",
+  tio: "Titi"
+};
+
+// ====== 3. PREGUNTAS DEL QUIZ (edita aquí si quieres cambiar algo) ======
+const PREGUNTAS = [
+  {
+    pregunta: "¿Quién trae los regalos la noche del 24 al 25 en España?",
+    opciones: ["El Niño Jesús", "Papá Noel", "Los Reyes Magos"],
+    correcta: 1
+  },
+  {
+    pregunta: "Según la religión católica, ¿quién nació el 25 de diciembre?",
+    opciones: ["Moisés", "Jesús", "San Pedro"],
+    correcta: 1
+  },
+  {
+    pregunta: "¿Cuál es el Rey Mago que tiene barba blanca?",
+    opciones: ["Melchor", "Gaspar", "Baltasar"],
+    correcta: 0
+  },
+  {
+    pregunta: "¿Cuál de los Reyes Magos suele representarse de piel oscura en el arte?",
+    opciones: ["Melchor", "Gaspar", "Baltasar"],
+    correcta: 2
+  },
+  {
+    pregunta: "¿Qué se suele poner encima del árbol de Navidad?",
+    opciones: ["Una estrella o un ángel", "Un sombrero", "Una bandera"],
+    correcta: 0
+  }
+];
+
 // Quita tildes, mayúsculas y espacios
 function normalizar(texto) {
   return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -354,16 +675,164 @@ function buscarClave(nombre) {
   return "otro";
 }
 
-// ====== 3. LÓGICA DE LA PÁGINA ======
+function formatPuntos(n) {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function formatSegundos(seg) {
+  return seg.toFixed(1).replace(".", ",") + " s";
+}
+
+function mezclar(lista) {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+// ====== BOMBILLAS DE NAVIDAD ALREDEDOR DE CADA CUADRO DEL QUIZ ======
+function montarBombillas() {
+  const paleta = [
+    { centro: "#ff5c5c", borde: "#b71c1c", brillo: "rgba(255, 77, 77, .92)",  suave: "rgba(255, 77, 77, .42)" },
+    { centro: "#ffe066", borde: "#b7950b", brillo: "rgba(255, 217, 61, .95)", suave: "rgba(255, 217, 61, .45)" },
+    { centro: "#4ade80", borde: "#15803d", brillo: "rgba(46, 204, 113, .92)", suave: "rgba(46, 204, 113, .42)" },
+    { centro: "#60a5fa", borde: "#1d4ed8", brillo: "rgba(56, 189, 248, .92)", suave: "rgba(56, 189, 248, .42)" },
+    { centro: "#fff6cc", borde: "#d4a017", brillo: "rgba(255, 243, 176, .95)", suave: "rgba(255, 243, 176, .48)" }
+  ];
+
+  const lados = [
+    { clase: "borde-arriba", cantidad: 8 },
+    { clase: "borde-der",    cantidad: 6 },
+    { clase: "borde-abajo",  cantidad: 8 },
+    { clase: "borde-izq",    cantidad: 6 }
+  ];
+
+  document.querySelectorAll(".quiz-tarjeta").forEach(tarjeta => {
+    const guirnalda = document.createElement("div");
+    guirnalda.className = "guirnalda-borde";
+    guirnalda.setAttribute("aria-hidden", "true");
+
+    let indiceGlobal = 0;
+    lados.forEach(lado => {
+      const tira = document.createElement("div");
+      tira.className = lado.clase;
+
+      for (let i = 0; i < lado.cantidad; i++) {
+        const luz = document.createElement("span");
+        const color = paleta[indiceGlobal % paleta.length];
+        luz.className = "luz-navidad";
+        luz.style.setProperty("--luz-centro", color.centro);
+        luz.style.setProperty("--luz-borde",  color.borde);
+        luz.style.setProperty("--luz-brillo", color.brillo);
+        luz.style.setProperty("--luz-suave",  color.suave);
+        luz.style.animationDelay = `-${(indiceGlobal * 0.22).toFixed(2)}s`;
+        tira.appendChild(luz);
+        indiceGlobal++;
+      }
+
+      guirnalda.appendChild(tira);
+    });
+
+    tarjeta.appendChild(guirnalda);
+  });
+}
+montarBombillas();
+
+// ====== 4. LÓGICA DE LA PÁGINA ======
 const $ = id => document.getElementById(id);
 const audio = $("audio");
 const btnMusica = $("btnMusica");
+let nombreJugador = "Invitado";
+
+// ====== EFECTOS DE SONIDO DEL QUIZ (sin archivos extra) ======
+let audioCtx = null;
+let timerVolumen = null;
+
+function obtenerAudioCtx() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  } catch {
+    return null;
+  }
+}
+
+function atenuarMusica(duracionMs) {
+  if (audio.paused || audio.muted) return;
+  try {
+    audio.volume = 0.3;
+    clearTimeout(timerVolumen);
+    timerVolumen = setTimeout(() => {
+      try { audio.volume = 1; } catch {}
+    }, duracionMs);
+  } catch {}
+}
+
+function tocarNota(freq, inicio, duracion, tipo = "triangle", vol = 0.2, freqFinal = null) {
+  try {
+    const ctx = obtenerAudioCtx();
+    if (!ctx) return;
+    const t = ctx.currentTime + inicio;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = tipo;
+    osc.frequency.setValueAtTime(freq, t);
+    if (freqFinal !== null) {
+      osc.frequency.exponentialRampToValueAtTime(freqFinal, t + duracion);
+    }
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duracion);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + duracion + 0.03);
+  } catch {}
+}
+
+function sonidoAcierto() {
+  atenuarMusica(550);
+  tocarNota(659.25, 0,    0.16, "triangle", 0.22); // Mi5
+  tocarNota(987.77, 0.09, 0.28, "sine",     0.24); // Si5
+  tocarNota(1318.5, 0.14, 0.36, "sine",     0.12); // Mi6 brillo
+}
+
+function sonidoFallo() {
+  atenuarMusica(550);
+  tocarNota(260, 0,    0.20, "sawtooth", 0.12, 220);
+  tocarNota(200, 0.16, 0.34, "sawtooth", 0.12, 135);
+}
+
+function sonidoFinal() {
+  atenuarMusica(1250);
+  tocarNota(523.25, 0,    0.16, "triangle", 0.20); // Do5
+  tocarNota(659.25, 0.11, 0.16, "triangle", 0.20); // Mi5
+  tocarNota(783.99, 0.22, 0.18, "triangle", 0.22); // Sol5
+  tocarNota(1046.5, 0.34, 0.65, "triangle", 0.26); // Do6
+  tocarNota(659.25, 0.34, 0.55, "sine",     0.12);
+  tocarNota(783.99, 0.34, 0.60, "sine",     0.12);
+}
+
+function sonidoMoneda() {
+  atenuarMusica(350);
+  tocarNota(1174.66, 0,    0.09, "sine", 0.16); // Re6
+  tocarNota(1760.00, 0.06, 0.22, "sine", 0.18); // La6
+}
 
 $("formulario").addEventListener("submit", e => {
   e.preventDefault();
   const entrada = $("nombre").value;
   const clave = buscarClave(entrada);
   const datos = MENSAJES[clave];
+
+  nombreJugador = NOMBRES_MOSTRAR[clave] || entrada.trim() || "Invitado";
 
   $("titulo").textContent = clave === "otro" ? `¡Feliz Navidad, ${entrada.trim()}!` : datos.titulo;
   $("texto").textContent = datos.texto;
@@ -381,6 +850,7 @@ $("formulario").addEventListener("submit", e => {
   }
 
   $("inicio").style.display = "none";
+  $("quiz").style.display = "none";
   $("mensaje").style.display = "block";
 
   // Estado inicial: sobre cerrado, carta y contenido ocultos
@@ -402,6 +872,214 @@ $("formulario").addEventListener("submit", e => {
   };
 });
 
+// ====== 5. LÓGICA DEL QUIZ ======
+let indicePregunta = 0;
+let puntosTotales = 0;
+let aciertos = 0;
+let tiempoTotal = 0;
+let inicioPregunta = 0;
+let intervaloTimer = null;
+let respondida = false;
+
+function detenerTimer() {
+  if (intervaloTimer !== null) {
+    clearInterval(intervaloTimer);
+    intervaloTimer = null;
+  }
+}
+
+$("btnQuiz").addEventListener("click", () => {
+  detenerTimer();
+  obtenerAudioCtx();
+  $("mensaje").style.display = "none";
+  $("quiz").style.display = "block";
+  $("quizNombreIntro").textContent = nombreJugador;
+  $("quizIntro").hidden = false;
+  $("quizJuego").hidden = true;
+  $("quizFinal").hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+$("btnEmpezarQuiz").addEventListener("click", () => {
+  obtenerAudioCtx();
+  indicePregunta = 0;
+  puntosTotales = 0;
+  aciertos = 0;
+  tiempoTotal = 0;
+  $("quizIntro").hidden = true;
+  $("quizJuego").hidden = false;
+  mostrarPregunta();
+});
+
+function mostrarPregunta() {
+  detenerTimer();
+  respondida = false;
+
+  const actual = PREGUNTAS[indicePregunta];
+  const total = PREGUNTAS.length;
+  $("quizProgreso").textContent = `Pregunta ${indicePregunta + 1}/${total}`;
+  $("quizBarra").style.width = `${((indicePregunta + 1) / total) * 100}%`;
+  $("quizPuntosVivos").textContent = formatPuntos(puntosTotales);
+  $("quizPregunta").textContent = actual.pregunta;
+
+  const contOpciones = $("quizOpciones");
+  contOpciones.innerHTML = "";
+  const letras = ["A", "B", "C"];
+  const opcionesMezcladas = mezclar(
+    actual.opciones.map((texto, i) => ({ texto, esCorrecta: i === actual.correcta }))
+  );
+
+  opcionesMezcladas.forEach((op, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quiz-opcion";
+    if (op.esCorrecta) btn.dataset.correcta = "1";
+
+    const letra = document.createElement("span");
+    letra.className = "opcion-letra";
+    letra.textContent = letras[idx] || "•";
+
+    const texto = document.createElement("span");
+    texto.className = "opcion-texto";
+    texto.textContent = op.texto;
+
+    const estado = document.createElement("span");
+    estado.className = "opcion-estado";
+
+    btn.append(letra, texto, estado);
+    btn.addEventListener("click", () => responderPregunta(btn, op.esCorrecta));
+    contOpciones.appendChild(btn);
+  });
+
+  $("quizFeedback").hidden = true;
+  $("btnSiguiente").hidden = true;
+
+  // Cronómetro hacia arriba exacto con performance.now()
+  $("quizTimer").textContent = "⏱ 0,0 s";
+  inicioPregunta = performance.now();
+  intervaloTimer = setInterval(() => {
+    const transcurrido = (performance.now() - inicioPregunta) / 1000;
+    $("quizTimer").textContent = `⏱ ${formatSegundos(transcurrido)}`;
+  }, 100);
+}
+
+function responderPregunta(btnElegido, esCorrecta) {
+  if (respondida) return;
+  respondida = true;
+  detenerTimer();
+
+  const tardanza = Math.max(0, (performance.now() - inicioPregunta) / 1000);
+  $("quizTimer").textContent = `⏱ ${formatSegundos(tardanza)}`;
+  tiempoTotal += tardanza;
+
+  // Estilo Kahoot: 1.000 pts máx., -40 pts por segundo, mínimo 200 pts al acertar
+  const puntosGanados = esCorrecta ? Math.max(200, Math.round(1000 - tardanza * 40)) : 0;
+  puntosTotales += puntosGanados;
+  if (esCorrecta) {
+    aciertos++;
+    sonidoAcierto();
+  } else {
+    sonidoFallo();
+  }
+
+  $("quizPuntosVivos").textContent = formatPuntos(puntosTotales);
+
+  const botones = $("quizOpciones").querySelectorAll(".quiz-opcion");
+  botones.forEach(btn => {
+    btn.disabled = true;
+    const icono = btn.querySelector(".opcion-estado");
+    if (btn.dataset.correcta === "1") {
+      btn.classList.add("correcta");
+      icono.textContent = "✓";
+    } else if (btn === btnElegido) {
+      btn.classList.add("incorrecta");
+      icono.textContent = "✗";
+    } else {
+      btn.classList.add("atenuada");
+    }
+  });
+
+  const fb = $("quizFeedback");
+  fb.className = "quiz-feedback " + (esCorrecta ? "ok" : "mal");
+  fb.textContent = esCorrecta
+    ? `✅ ¡Correcto! +${formatPuntos(puntosGanados)} puntos (${formatSegundos(tardanza)})`
+    : `❌ ¡Incorrecto! +0 puntos (${formatSegundos(tardanza)})`;
+  fb.hidden = false;
+
+  const btnSig = $("btnSiguiente");
+  btnSig.textContent = indicePregunta === PREGUNTAS.length - 1
+    ? "Ver mi puntuación 🏆"
+    : "Siguiente pregunta →";
+  btnSig.hidden = false;
+}
+
+$("btnSiguiente").addEventListener("click", () => {
+  indicePregunta++;
+  if (indicePregunta < PREGUNTAS.length) {
+    mostrarPregunta();
+  } else {
+    mostrarResultadoFinal();
+  }
+});
+
+function mostrarResultadoFinal() {
+  detenerTimer();
+  $("quizJuego").hidden = true;
+  $("quizFinal").hidden = false;
+  $("finalNombre").textContent = nombreJugador;
+  $("finalPuntos").textContent = formatPuntos(puntosTotales);
+  $("finalAciertos").textContent = `${aciertos} / ${PREGUNTAS.length}`;
+  $("finalTiempo").textContent = formatSegundos(tiempoTotal);
+  sonidoFinal();
+  lanzarConfeti();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ====== EASTER EGG: EL TROFEO (LLUVIA DE BILLETES Y MONEDAS) ======
+const finalTrofeo = $("finalTrofeo");
+
+function lanzarLluviaBilletes() {
+  if (document.querySelectorAll(".billete-lluvia").length > 90) return;
+  const simbolos = ["💶", "🪙"];
+
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement("span");
+    el.className = "billete-lluvia";
+    el.textContent = simbolos[i % 2];
+    const dur = 1.6 + Math.random() * 1.5;
+    const retraso = Math.random() * 0.45;
+    el.style.left = `${Math.random() * 94}vw`;
+    el.style.fontSize = `${1.5 + Math.random() * 1.3}rem`;
+    el.style.setProperty("--dur", `${dur.toFixed(2)}s`);
+    el.style.setProperty("--desvio", `${((Math.random() - 0.5) * 140).toFixed(0)}px`);
+    el.style.setProperty("--giro", `${((Math.random() > 0.5 ? 1 : -1) * (240 + Math.random() * 480)).toFixed(0)}deg`);
+    el.style.animationDelay = `${retraso.toFixed(2)}s`;
+
+    const limpiar = () => el.remove();
+    el.addEventListener("animationend", limpiar);
+    setTimeout(limpiar, (dur + retraso + 0.4) * 1000);
+    document.body.appendChild(el);
+  }
+}
+
+finalTrofeo.addEventListener("click", () => {
+  finalTrofeo.classList.remove("salto");
+  void finalTrofeo.offsetWidth;
+  finalTrofeo.classList.add("salto");
+  sonidoMoneda();
+  lanzarLluviaBilletes();
+});
+
+$("btnQuizCarta").addEventListener("click", () => {
+  detenerTimer();
+  $("quiz").style.display = "none";
+  $("mensaje").style.display = "block";
+  $("sobre").style.display = "none";
+  $("carta").hidden = false;
+  $("contenido").hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
 // ====== MÚSICA DESDE EL INICIO ======
 // El navegador bloquea el sonido hasta el primer toque, así que
 // la música empieza silenciada y se activa con el primer toque en la página.
@@ -409,6 +1087,7 @@ audio.muted = true;
 audio.play().catch(() => {});
 
 function activarMusica() {
+  obtenerAudioCtx();
   audio.muted = false;
   audio.play().then(() => {
     btnMusica.textContent = "🔇 Pausar música";
@@ -431,9 +1110,10 @@ btnMusica.addEventListener("click", () => {
   }
 });
 
-$("btnVolver").addEventListener("click", () => {
+function volverAlInicio() {
   if (volviendo) return;   // evita pulsarlo dos veces
   volviendo = true;
+  detenerTimer();
 
   // La música sigue sonando al volver al formulario
 
@@ -445,9 +1125,11 @@ $("btnVolver").addEventListener("click", () => {
     if (nivelBlanco >= 1) {
       clearInterval(esperar);
       $("mensaje").style.display = "none";
+      $("quiz").style.display = "none";
       $("inicio").style.display = "block";
       $("nombre").value = "";
       copasCaer = [];
+      window.scrollTo({ top: 0 });
 
       // 3. El blanco se desvanece y deja ver el inicio
       setTimeout(() => {
@@ -456,7 +1138,10 @@ $("btnVolver").addEventListener("click", () => {
       }, 300);
     }
   }, 50);
-});
+}
+
+$("btnVolver").addEventListener("click", volverAlInicio);
+$("btnQuizInicio").addEventListener("click", volverAlInicio);
 
 // ====== EASTER EGG: EL ÁRBOL ======
 const arbol = $("arbol");
@@ -490,7 +1175,7 @@ arbol.addEventListener("click", () => {
   }, 2700);
 });
 
-// ====== 4. NIEVE ANIMADA DE FONDO ======
+// ====== 6. NIEVE ANIMADA DE FONDO ======
 const canvas = $("nieve");
 const ctx = canvas.getContext("2d");
 let copos = [];
@@ -527,7 +1212,7 @@ dibujarNieve();
 // La nieve de fondo se enciende con la animación de entrada
 setTimeout(() => canvas.classList.add("lista"), 200);
 
-// ====== 5. TRANSICIÓN DE NIEVE AL VOLVER ======
+// ====== 7. TRANSICIÓN DE NIEVE AL VOLVER ======
 const capaNieve = $("capaNieve");
 const canvasCaer = $("nieveCaer");
 const ctxCaer = canvasCaer.getContext("2d");
@@ -585,7 +1270,7 @@ function animarCaida() {
 }
 animarCaida();
 
-// ====== 6. CONFETI AL ABRIR LA CARTA ======
+// ====== 8. CONFETI AL ABRIR LA CARTA Y AL TERMINAR EL QUIZ ======
 function lanzarConfeti() {
   const c = $("confeti");
   c.width = window.innerWidth;
@@ -593,7 +1278,7 @@ function lanzarConfeti() {
   const cx = c.getContext("2d");
   const colores = ["#e74c3c", "#f1c40f", "#2ecc71", "#3498db", "#ffffff", "#e67e22", "#9b59b6"];
 
-  // Sale desde el centro del sobre, con explosión hacia arriba
+  // Sale desde el centro de la pantalla, con explosión hacia arriba
   let piezas = Array.from({ length: 150 }, () => ({
     x: c.width / 2 + (Math.random() - 0.5) * 60,
     y: c.height * 0.45,
