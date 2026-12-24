@@ -410,8 +410,9 @@ audio.play().catch(() => {});
 
 function activarMusica() {
   audio.muted = false;
-  audio.play().catch(() => {});
-  btnMusica.textContent = "🔇 Pausar música";
+  audio.play().then(() => {
+    btnMusica.textContent = "🔇 Pausar música";
+  }).catch(() => {});
   document.removeEventListener("pointerdown", activarMusica);
   document.removeEventListener("keydown", activarMusica);
 }
